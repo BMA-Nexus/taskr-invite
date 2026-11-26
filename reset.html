@@ -1,21 +1,273 @@
 <!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>Taskr – Wachtwoord resetten</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>body{background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center}p{opacity:.6;font-size:14px}</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#030d12">
+<title>Taskr</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:#030d12 linear-gradient(135deg,#030d12,#041520,#042a1a);font-family:Georgia,serif;color:#ffffff;text-align:center;line-height:1.5}
+.card{width:100%;max-width:400px;padding:36px 24px 28px;border-radius:24px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1)}
+.logo{width:64px;height:64px;margin:0 auto 14px;border-radius:16px;background:#000000;border:1px solid rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center}
+.logo svg{width:40px;height:40px;display:block}
+.brand{font-size:13px;font-weight:bold;letter-spacing:3px;color:#00e8a8;margin-bottom:14px}
+h1{font-size:23px;line-height:1.3;color:#ffffff;margin-bottom:12px}
+.text{font-size:16px;color:#c8d8e8;margin-bottom:26px}
+.text:empty{display:none}
+.btn{display:block;width:100%;min-height:52px;padding:14px 16px;border-radius:14px;font-family:inherit;font-size:17px;font-weight:bold;line-height:1.3;text-decoration:none}
+.main{background:#00c98a linear-gradient(135deg,#00c98a,#00ff99);color:#030d12;margin-bottom:12px}
+.store{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);color:#c8d8e8;font-size:15px}
+h1,p,a{overflow-wrap:anywhere}
+h1,.text{text-wrap:balance}
+h1:lang(ja){word-break:auto-phrase}
+a:focus-visible{outline:3px solid #ffffff;outline-offset:3px}
+</style>
 </head>
 <body>
-<div>
-  <p>De app openen om je wachtwoord te resetten...</p>
-</div>
+<main class="card" id="card">
+<div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none"><path d="M18,55 L42,79 L82,28" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<p class="brand">TASKR</p>
+<h1 id="title">Continue in Taskr</h1>
+<p class="text" id="body"></p>
+<noscript><p class="text">This page needs JavaScript to open Taskr. Turn it on and reload the page.</p></noscript>
+<a class="btn main" id="open" hidden>Open Taskr</a>
+<a class="btn store" id="store" href="https://play.google.com/store/apps/details?id=com.bmanexus.taskr" rel="noreferrer">Get Taskr on Google Play</a>
+</main>
 <script>
-  var hash = window.location.hash || window.location.search;
-  if (hash) {
-    window.location.href = "taskr://reset" + hash;
+(function () {
+  var HOST = 'reset';
+  var TEXT = {
+    en: {
+      button: 'Open Taskr',
+      store: 'Get Taskr on Google Play',
+      openTitle: 'Opening Taskr',
+      errorTitle: 'This link no longer works',
+      computerTitle: 'Continue on your Android phone',
+      emptyTitle: 'Continue in Taskr'
+    },
+    nl: {
+      button: 'Open Taskr',
+      store: 'Download Taskr via Google Play',
+      openTitle: 'Taskr wordt geopend',
+      errorTitle: 'Deze link werkt niet meer',
+      computerTitle: 'Ga verder op je Android-telefoon',
+      emptyTitle: 'Ga verder in Taskr'
+    },
+    de: {
+      button: 'Taskr öffnen',
+      store: 'Bei Google Play laden',
+      openTitle: 'Taskr wird geöffnet',
+      errorTitle: 'Dieser Link ist nicht mehr gültig',
+      computerTitle: 'Weiter auf deinem Android-Handy',
+      emptyTitle: 'Weiter in Taskr'
+    },
+    es: {
+      button: 'Abrir Taskr',
+      store: 'Descargar en Google Play',
+      openTitle: 'Abriendo Taskr',
+      errorTitle: 'Este enlace ya no funciona',
+      computerTitle: 'Continúa en tu teléfono Android',
+      emptyTitle: 'Continúa en Taskr'
+    },
+    fr: {
+      button: 'Ouvrir Taskr',
+      store: 'Télécharger sur Google Play',
+      openTitle: 'Ouverture de Taskr',
+      errorTitle: 'Ce lien ne fonctionne plus',
+      computerTitle: 'Continuez sur votre téléphone Android',
+      emptyTitle: 'Continuez dans Taskr'
+    },
+    pt: {
+      button: 'Abrir o Taskr',
+      store: 'Baixar o Taskr no Google Play',
+      openTitle: 'Abrindo o Taskr',
+      errorTitle: 'Este link não funciona mais',
+      computerTitle: 'Continue no seu celular Android',
+      emptyTitle: 'Continue no Taskr'
+    },
+    tr: {
+      button: 'Taskr\'ı aç',
+      store: 'Taskr\'ı Google Play\'den indir',
+      openTitle: 'Taskr açılıyor',
+      errorTitle: 'Bu bağlantı artık çalışmıyor',
+      computerTitle: 'Android telefonda devam et',
+      emptyTitle: 'Taskr\'da devam et'
+    },
+    ar: {
+      button: 'فتح Taskr',
+      store: 'تنزيل Taskr من Google Play',
+      openTitle: 'جارٍ فتح Taskr',
+      errorTitle: 'هذا الرابط لم يعد يعمل',
+      computerTitle: 'تابع على هاتف أندرويد الخاص بك',
+      emptyTitle: 'تابع في Taskr'
+    },
+    hi: {
+      button: 'Taskr खोलें',
+      store: 'Google Play पर Taskr पाएँ',
+      openTitle: 'Taskr खुल रहा है',
+      errorTitle: 'यह लिंक अब काम नहीं करता',
+      computerTitle: 'अपने Android फ़ोन पर जारी रखें',
+      emptyTitle: 'Taskr में जारी रखें'
+    },
+    zh: {
+      button: '打开 Taskr',
+      store: '从 Google Play 下载 Taskr',
+      openTitle: '正在打开 Taskr',
+      errorTitle: '此链接已失效',
+      computerTitle: '请在你的 Android 手机上继续',
+      emptyTitle: '请在 Taskr 中继续'
+    },
+    ja: {
+      button: 'Taskr を開く',
+      store: 'Google Play で Taskr を入手',
+      openTitle: 'Taskr を開いています',
+      errorTitle: 'このリンクは無効になりました',
+      computerTitle: 'Android スマートフォンで続けてください',
+      emptyTitle: 'Taskr で続けてください'
+    },
+    ko: {
+      button: 'Taskr 열기',
+      store: 'Google Play에서 Taskr 받기',
+      openTitle: 'Taskr 여는 중',
+      errorTitle: '이 링크는 더 이상 작동하지 않습니다',
+      computerTitle: 'Android 휴대전화에서 계속하세요',
+      emptyTitle: 'Taskr에서 계속하세요'
+    }
+  };
+  var PAGE = {
+    en: {
+      openBody: 'Taskr opens by itself, so you can choose a new password. Nothing happening? Tap the button below.',
+      errorBody: 'It has expired or was already used. Open Taskr, tap "Forgot password?" on the sign-in screen and ask for a new email.',
+      computerBody: 'Taskr is an app for Android phones, and this link works only once. Open Taskr on your phone, tap "Forgot password?" and ask for a new email. Then open that email on your phone.',
+      computerErrorBody: 'It has expired or was already used. Open Taskr on your Android phone, tap "Forgot password?" on the sign-in screen and ask for a new email. Then open that email on your phone.',
+      emptyBody: 'Tap the button to open the app. Need a new password? Tap "Forgot password?" on the sign-in screen and ask for a new email.'
+    },
+    nl: {
+      openBody: 'Taskr gaat vanzelf open, zodat je een nieuw wachtwoord kunt kiezen. Gebeurt er niets? Tik dan op de knop hieronder.',
+      errorBody: 'De link is verlopen of al gebruikt. Open Taskr, tik bij het inloggen op "Wachtwoord vergeten?" en vraag een nieuwe mail aan.',
+      computerBody: 'Taskr is een app voor Android-telefoons, en deze link werkt maar een keer. Open Taskr op je telefoon, tik op "Wachtwoord vergeten?" en vraag een nieuwe mail aan. Open die mail dan op je telefoon.',
+      computerErrorBody: 'De link is verlopen of al gebruikt. Open Taskr op je Android-telefoon, tik bij het inloggen op "Wachtwoord vergeten?" en vraag een nieuwe mail aan. Open die mail dan op je telefoon.',
+      emptyBody: 'Tik op de knop om de app te openen. Nieuw wachtwoord nodig? Tik bij het inloggen op "Wachtwoord vergeten?" en vraag een nieuwe mail aan.'
+    },
+    de: {
+      openBody: 'Taskr öffnet sich von selbst, damit du ein neues Passwort wählen kannst. Passiert nichts? Dann tippe auf den Button unten.',
+      errorBody: 'Der Link ist abgelaufen oder wurde schon benutzt. Öffne Taskr, tippe bei der Anmeldung auf „Passwort vergessen?“ und fordere eine neue E-Mail an.',
+      computerBody: 'Taskr ist eine App für Android-Handys, und dieser Link funktioniert nur einmal. Öffne Taskr auf deinem Handy, tippe auf „Passwort vergessen?“ und fordere eine neue E-Mail an. Öffne die neue E-Mail dann auf deinem Handy.',
+      computerErrorBody: 'Der Link ist abgelaufen oder wurde schon benutzt. Öffne Taskr auf deinem Android-Handy, tippe bei der Anmeldung auf „Passwort vergessen?“ und fordere eine neue E-Mail an. Öffne die neue E-Mail dann auf deinem Handy.',
+      emptyBody: 'Tippe auf den Button, um die App zu öffnen. Brauchst du ein neues Passwort? Tippe bei der Anmeldung auf „Passwort vergessen?“ und fordere eine neue E-Mail an.'
+    },
+    es: {
+      openBody: 'Taskr se abre solo para que puedas elegir una nueva contraseña. ¿No pasa nada? Toca el botón de abajo.',
+      errorBody: 'El enlace ha expirado o ya se ha usado. Abre Taskr, toca "¿Olvidaste tu contraseña?" en la pantalla de inicio de sesión y solicita un correo nuevo.',
+      computerBody: 'Taskr es una app para teléfonos Android, y este enlace solo funciona una vez. Abre Taskr en tu teléfono, toca "¿Olvidaste tu contraseña?" y solicita un correo nuevo. Luego abre ese correo en tu teléfono.',
+      computerErrorBody: 'El enlace ha expirado o ya se ha usado. Abre Taskr en tu teléfono Android, toca "¿Olvidaste tu contraseña?" en la pantalla de inicio de sesión y solicita un correo nuevo. Luego abre ese correo en tu teléfono.',
+      emptyBody: 'Toca el botón para abrir la app. ¿Necesitas una nueva contraseña? Toca "¿Olvidaste tu contraseña?" en la pantalla de inicio de sesión y solicita un correo nuevo.'
+    },
+    fr: {
+      openBody: 'Taskr s\'ouvre tout seul pour que vous puissiez choisir un nouveau mot de passe. Rien ne se passe ? Appuyez sur le bouton ci-dessous.',
+      errorBody: 'Le lien a expiré ou a déjà été utilisé. Ouvrez Taskr puis, sur l\'écran de connexion, appuyez sur « Mot de passe oublié ? » et demandez un nouvel e-mail.',
+      computerBody: 'Taskr est une app pour téléphones Android, et ce lien ne fonctionne qu\'une seule fois. Ouvrez Taskr sur votre téléphone, appuyez sur « Mot de passe oublié ? » et demandez un nouvel e-mail. Ouvrez ensuite ce nouvel e-mail sur votre téléphone.',
+      computerErrorBody: 'Le lien a expiré ou a déjà été utilisé. Ouvrez Taskr sur votre téléphone Android puis, sur l\'écran de connexion, appuyez sur « Mot de passe oublié ? » et demandez un nouvel e-mail. Ouvrez ensuite ce nouvel e-mail sur votre téléphone.',
+      emptyBody: 'Appuyez sur le bouton pour ouvrir l\'app. Besoin d\'un nouveau mot de passe ? Sur l\'écran de connexion, appuyez sur « Mot de passe oublié ? » et demandez un nouvel e-mail.'
+    },
+    pt: {
+      openBody: 'O Taskr abre sozinho para você escolher uma nova senha. Nada aconteceu? Toque no botão abaixo.',
+      errorBody: 'O link expirou ou já foi usado. Abra o Taskr, toque em "Esqueceu a senha?" na tela de login e solicite um novo e-mail.',
+      computerBody: 'O Taskr é um app para celulares Android, e este link só funciona uma vez. Abra o Taskr no seu celular, toque em "Esqueceu a senha?" e solicite um novo e-mail. Depois, abra o novo e-mail no seu celular.',
+      computerErrorBody: 'O link expirou ou já foi usado. Abra o Taskr no seu celular Android, toque em "Esqueceu a senha?" na tela de login e solicite um novo e-mail. Depois, abra o novo e-mail no seu celular.',
+      emptyBody: 'Toque no botão para abrir o app. Precisa de uma nova senha? Toque em "Esqueceu a senha?" na tela de login e solicite um novo e-mail.'
+    },
+    tr: {
+      openBody: 'Taskr kendiliğinden açılır, böylece yeni bir şifre seçebilirsin. Hiçbir şey olmuyor mu? Aşağıdaki düğmeye dokun.',
+      errorBody: 'Süresi doldu veya zaten kullanıldı. Taskr\'ı aç, giriş ekranında "Şifreni mi unuttun?" seçeneğine dokun ve yeni bir e-posta iste.',
+      computerBody: 'Taskr, Android telefonlar için bir uygulamadır ve bu bağlantı yalnızca bir kez çalışır. Taskr\'ı telefonunda aç, "Şifreni mi unuttun?" seçeneğine dokun ve yeni bir e-posta iste. Sonra yeni e-postayı telefonunda aç.',
+      computerErrorBody: 'Süresi doldu veya zaten kullanıldı. Taskr\'ı Android telefonunda aç, giriş ekranında "Şifreni mi unuttun?" seçeneğine dokun ve yeni bir e-posta iste. Sonra yeni e-postayı telefonunda aç.',
+      emptyBody: 'Uygulamayı açmak için düğmeye dokun. Yeni bir şifreye mi ihtiyacın var? Giriş ekranında "Şifreni mi unuttun?" seçeneğine dokun ve yeni bir e-posta iste.'
+    },
+    ar: {
+      openBody: 'سيتم فتح Taskr تلقائيًا لتتمكن من اختيار كلمة مرور جديدة. إذا لم يحدث شيء، فانقر على الزر أدناه.',
+      errorBody: 'انتهت صلاحية الرابط أو سبق استخدامه. افتح Taskr، وانقر على "نسيت كلمة المرور؟" في شاشة تسجيل الدخول، ثم اطلب رسالة بريد إلكتروني جديدة.',
+      computerBody: 'تطبيق Taskr مخصّص لهواتف أندرويد، وهذا الرابط لا يعمل إلا مرة واحدة. افتح Taskr على هاتفك، وانقر على "نسيت كلمة المرور؟"، ثم اطلب رسالة بريد إلكتروني جديدة. بعد ذلك، افتح الرسالة الجديدة على هاتفك.',
+      computerErrorBody: 'انتهت صلاحية الرابط أو سبق استخدامه. افتح Taskr على هاتف أندرويد الخاص بك، وانقر على "نسيت كلمة المرور؟" في شاشة تسجيل الدخول، ثم اطلب رسالة بريد إلكتروني جديدة. بعد ذلك، افتح الرسالة الجديدة على هاتفك.',
+      emptyBody: 'انقر على الزر لفتح التطبيق. هل تحتاج إلى كلمة مرور جديدة؟ انقر على "نسيت كلمة المرور؟" في شاشة تسجيل الدخول، ثم اطلب رسالة بريد إلكتروني جديدة.'
+    },
+    hi: {
+      openBody: 'Taskr अपने आप खुल जाएगा, ताकि आप नया पासवर्ड चुन सकें। कुछ नहीं हो रहा है? तो नीचे दिए गए बटन पर टैप करें।',
+      errorBody: 'यह लिंक समाप्त हो गया है या पहले ही उपयोग हो चुका है। Taskr खोलें, साइन इन स्क्रीन पर "पासवर्ड भूल गए?" पर टैप करें और नया ईमेल माँगें।',
+      computerBody: 'Taskr एक ऐप है जो Android फ़ोन के लिए बना है, और यह लिंक केवल एक बार काम करता है। अपने फ़ोन पर Taskr खोलें, "पासवर्ड भूल गए?" पर टैप करें और नया ईमेल माँगें। फिर वह ईमेल अपने फ़ोन पर खोलें।',
+      computerErrorBody: 'यह लिंक समाप्त हो गया है या पहले ही उपयोग हो चुका है। अपने Android फ़ोन पर Taskr खोलें, साइन इन स्क्रीन पर "पासवर्ड भूल गए?" पर टैप करें और नया ईमेल माँगें। फिर वह ईमेल अपने फ़ोन पर खोलें।',
+      emptyBody: 'ऐप खोलने के लिए बटन पर टैप करें। नया पासवर्ड चाहिए? साइन इन स्क्रीन पर "पासवर्ड भूल गए?" पर टैप करें और नया ईमेल माँगें।'
+    },
+    zh: {
+      openBody: 'Taskr 会自动打开，以便你设置新密码。如果没有反应，请点击下方的按钮。',
+      errorBody: '链接已过期或已被使用。请打开 Taskr，在登录界面点击“忘记密码？”，然后重新发送重置邮件。',
+      computerBody: 'Taskr 是一款适用于 Android 手机的应用，而且此链接只能使用一次。请在你的手机上打开 Taskr，点击“忘记密码？”，然后重新发送重置邮件。之后请在手机上打开这封新邮件。',
+      computerErrorBody: '链接已过期或已被使用。请在你的 Android 手机上打开 Taskr，在登录界面点击“忘记密码？”，然后重新发送重置邮件。之后请在手机上打开这封新邮件。',
+      emptyBody: '请点击按钮打开应用。需要新密码？请在登录界面点击“忘记密码？”，然后重新发送重置邮件。'
+    },
+    ja: {
+      openBody: '新しいパスワードを設定できるよう、Taskr が自動的に開きます。何も起こらない場合は、下のボタンをタップしてください。',
+      errorBody: 'リンクの有効期限が切れているか、すでに使用されています。Taskr を開き、ログイン画面で「パスワードをお忘れですか？」をタップして、新しいメールをリクエストしてください。',
+      computerBody: 'Taskr は Android スマートフォン向けのアプリで、このリンクは一度しか使えません。スマートフォンで Taskr を開き、「パスワードをお忘れですか？」をタップして、新しいメールをリクエストしてください。新しいメールが届いたら、スマートフォンで開いてください。',
+      computerErrorBody: 'リンクの有効期限が切れているか、すでに使用されています。Android スマートフォンで Taskr を開き、ログイン画面で「パスワードをお忘れですか？」をタップして、新しいメールをリクエストしてください。新しいメールが届いたら、スマートフォンで開いてください。',
+      emptyBody: 'ボタンをタップしてアプリを開いてください。新しいパスワードが必要な場合は、ログイン画面で「パスワードをお忘れですか？」をタップして、新しいメールをリクエストしてください。'
+    },
+    ko: {
+      openBody: '새 비밀번호를 설정할 수 있도록 Taskr가 자동으로 열립니다. 아무 반응이 없으면 아래 버튼을 누르세요.',
+      errorBody: '링크가 만료되었거나 이미 사용되었습니다. Taskr를 열고 로그인 화면에서 "비밀번호를 잊으셨나요?"를 누른 다음 새 이메일을 요청하세요.',
+      computerBody: 'Taskr는 Android 휴대전화용 앱이며, 이 링크는 한 번만 사용할 수 있습니다. 휴대전화에서 Taskr를 열고 "비밀번호를 잊으셨나요?"를 누른 다음 새 이메일을 요청하세요. 그런 다음 새 이메일을 휴대전화에서 여세요.',
+      computerErrorBody: '링크가 만료되었거나 이미 사용되었습니다. Android 휴대전화에서 Taskr를 열고 로그인 화면에서 "비밀번호를 잊으셨나요?"를 누른 다음 새 이메일을 요청하세요. 그런 다음 새 이메일을 휴대전화에서 여세요.',
+      emptyBody: '버튼을 눌러 앱을 여세요. 새 비밀번호가 필요하신가요? 로그인 화면에서 "비밀번호를 잊으셨나요?"를 누른 다음 새 이메일을 요청하세요.'
+    }
+  };
+  var RTL = { ar: true };
+  var w = window, d = document, loc = w.location, nav = w.navigator || {};
+  var data = loc.hash || loc.search || '';
+  var target = 'taskr://' + HOST + data;
+  var params = new URLSearchParams(data.slice(1));
+  var failed = !params.get('access_token') && !!(params.get('error') || params.get('error_code'));
+  var secret = !!(params.get('access_token') || params.get('refresh_token') || params.get('code'));
+  var ua = String(nav.userAgent || '');
+  var android = /Android/i.test(ua) || ((nav.maxTouchPoints || 0) > 0 && /Linux|CrOS/i.test(ua));
+  var state = !android ? (failed ? 'computerError' : 'computer') : !data ? 'empty' : failed ? 'error' : 'open';
+  var list = nav.languages && nav.languages.length ? nav.languages : [nav.language || ''];
+  var lang = 'en';
+  for (var i = 0; i < list.length; i++) {
+    var base = String(list[i] || '').toLowerCase().split(/[-_]/)[0];
+    if (Object.prototype.hasOwnProperty.call(TEXT, base)) { lang = base; break; }
   }
-  setTimeout(function() {
-    document.querySelector('p').textContent = 'Open de Taskr app handmatig om verder te gaan.';
-  }, 3000);
+  function t(key) {
+    var a = PAGE[lang] || {}, b = TEXT[lang] || {};
+    return a[key] || b[key] || PAGE.en[key] || TEXT.en[key] || '';
+  }
+  d.documentElement.lang = lang;
+  if (RTL[lang]) ['title', 'body', 'open', 'store'].forEach(function (id) { d.getElementById(id).setAttribute('dir', 'rtl'); });
+  d.getElementById('title').textContent = t((state === 'computerError' ? 'error' : state) + 'Title');
+  d.getElementById('body').textContent = t(state + 'Body');
+  d.getElementById('store').textContent = t('store');
+  var open = d.getElementById('open');
+  open.textContent = t('button');
+  function tidy() {
+    try { w.history.replaceState(null, '', loc.pathname); } catch (e) {}
+  }
+  if (!android) {
+    if (secret) tidy();
+  } else {
+    open.setAttribute('href', target);
+    open.hidden = false;
+  }
+  if (state === 'open') {
+    d.addEventListener('visibilitychange', function () {
+      if (secret && d.visibilityState === 'hidden') tidy();
+    });
+    loc.href = target;
+  }
+})();
 </script>
 </body>
 </html>

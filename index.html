@@ -15,12 +15,11 @@
     - img-src data:           → for emoji / no external images
     - form-action 'none'      → block form submissions (we have no <form>)
     - base-uri 'none'         → block <base> tag injection
-    - frame-ancestors 'none'  → can't be iframed (clickjacking defense)
 
     Even if a future regression added user-controlled HTML, an attacker couldn't
     exfil to arbitrary hosts or load malicious external scripts.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://qgeuniiclrzndzmayekt.supabase.co; img-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://qgeuniiclrzndzmayekt.supabase.co; img-src data:; form-action 'none'; base-uri 'none'">
   <title>Taskr</title>
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
@@ -32,14 +31,20 @@
     h1{font-size:22px;color:#00e8a8;letter-spacing:2px;margin-bottom:8px}
     .logo{font-size:48px;margin-bottom:12px}
     .list-name{font-size:18px;margin-bottom:8px}
-    .sub{font-size:13px;color:#6b7fbc;margin-bottom:32px;margin-top:8px;line-height:1.5}
+    .sub{font-size:14px;color:#b9c3d6;margin-bottom:24px;margin-top:10px;line-height:1.5;text-wrap:balance}
     .btn{display:block;width:100%;padding:16px;border-radius:14px;font-size:16px;
       font-family:Georgia,serif;text-decoration:none;font-weight:bold;
       border:none;margin-bottom:12px;cursor:pointer}
     .btn-primary{background:linear-gradient(135deg,#00c98a,#00ff99);color:#030d12}
-    .btn-store{background:rgba(255,255,255,0.07);color:#aaa;
-      border:1px solid rgba(255,255,255,0.12);font-size:13px;padding:13px}
-    .divider{color:#444;margin:16px 0;font-size:12px}
+    .btn-store{background:#fff;color:#030d12;text-align:center;padding:14px}
+    .new{border-top:1px solid rgba(255,255,255,0.14);margin-top:26px;padding-top:22px;text-align:start}
+    .new h2{font-size:16px;margin-bottom:14px;text-align:center;text-wrap:balance}
+    .step{display:flex;gap:12px;font-size:14px;line-height:1.5;color:#d5d9e0;margin-bottom:14px}
+    .step b{flex:0 0 24px;height:24px;border-radius:12px;background:rgba(0,232,168,0.18);color:#00e8a8;font-size:13px;line-height:24px;text-align:center}
+    .step span{text-wrap:pretty}
+    :lang(ko){word-break:keep-all}
+    :lang(ja){word-break:auto-phrase}
+    :lang(ar) .sub,:lang(ar) .step{font-size:16px}
     .check{font-size:64px;margin-bottom:16px}
     .confirmed-title{font-size:20px;font-weight:bold;color:#fff;margin-bottom:10px}
     .confirmed-sub{font-size:13px;color:#6b7fbc;line-height:1.6}
@@ -49,15 +54,18 @@
 <div class="card" id="invite-card">
   <div class="logo">&#10003;</div>
   <h1>TASKR</h1>
-  <p class="list-name" id="invite-text">You have been invited to</p>
-  <p class="list-name"><strong id="list-name">a shared list</strong></p>
-  <p class="sub">Open the Taskr app to accept the invitation</p>
-  <a id="openBtn" class="btn btn-primary" href="#">Open in Taskr</a>
-  <p class="divider">&#8212; or &#8212;</p>
-  <a class="btn btn-store"
-     href="https://play.google.com/store/apps/details?id=com.bmanexus.taskr">
-    &#128242; Download Taskr on Play Store
-  </a>
+  <p class="list-name" data-t="invited">You're invited to</p>
+  <p class="list-name"><strong id="list-name" data-t="aList" dir="auto">a shared list</strong></p>
+  <p class="sub" data-t="about">Someone wants to share this list with you in Taskr, an app for tasks and lists.</p>
+  <a id="openBtn" class="btn btn-primary" href="#" data-t="open">Open in Taskr</a>
+  <p class="sub" id="androidOnly" data-t="android" style="display:none">Taskr is only available for Android. Open this link on an Android phone.</p>
+  <div class="new" id="newHere">
+    <h2 data-t="noApp">Don't have Taskr yet?</h2>
+    <p class="step"><b>1</b><span data-t="step1">Install Taskr for free from Google Play.</span></p>
+    <a class="btn btn-store" data-t="install"
+       href="https://play.google.com/store/apps/details?id=com.bmanexus.taskr">Install Taskr</a>
+    <p class="step" style="margin:2px 0 0"><b>2</b><span data-t="step2">Then tap the link you received once more.</span></p>
+  </div>
 </div>
 
 <div class="card" id="confirmed-card" style="display:none">
@@ -78,6 +86,28 @@
   const token = params.get('token') || '';
   const confirmed = params.get('confirmed') === '1';
   const PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.bmanexus.taskr';
+  const TEXT = {
+    nl: { invited: "Je bent uitgenodigd voor", aList: "een gedeelde lijst", about: "Iemand wil deze lijst met je delen in Taskr, een app voor taken en lijsten.", open: "Open in Taskr", android: "Taskr is er alleen voor Android. Open deze link op een Android-telefoon.", noApp: "Heb je Taskr nog niet?", step1: "Installeer Taskr gratis via Google Play.", install: "Installeer Taskr", step2: "Tik daarna nog een keer op de link die je kreeg." },
+    es: { invited: "Te han invitado a", aList: "una lista compartida", about: "Alguien quiere compartir esta lista contigo en Taskr, una app de tareas y listas.", open: "Abrir en Taskr", android: "Taskr solo está disponible para Android. Abre este enlace en un teléfono Android.", noApp: "¿Aún no tienes Taskr?", step1: "Instala Taskr gratis desde Google Play.", install: "Instalar Taskr", step2: "Después, vuelve a tocar el enlace que recibiste." },
+    fr: { invited: "Vous avez reçu une invitation pour", aList: "une liste partagée", about: "Quelqu'un souhaite partager cette liste avec vous dans Taskr, une application de tâches et de listes.", open: "Ouvrir dans Taskr", android: "Taskr est disponible uniquement sur Android. Ouvrez ce lien sur un téléphone Android.", noApp: "Vous n'avez pas encore Taskr\u00a0?", step1: "Installez Taskr gratuitement depuis Google Play.", install: "Installer Taskr", step2: "Appuyez ensuite à nouveau sur le lien que vous avez reçu." },
+    de: { invited: "Du hast eine Einladung für", aList: "eine geteilte Liste", about: "Jemand möchte diese Liste mit dir in Taskr teilen, einer App für Aufgaben und Listen.", open: "In Taskr öffnen", android: "Taskr gibt es nur für Android. Öffne diesen Link auf einem Android-Handy.", noApp: "Hast du Taskr noch nicht?", step1: "Installiere Taskr kostenlos über Google Play.", install: "Taskr installieren", step2: "Tippe danach noch einmal auf den Link, den du bekommen hast." },
+    pt: { invited: "Você recebeu um convite para", aList: "uma lista compartilhada", about: "Alguém quer compartilhar esta lista com você no Taskr, um app de tarefas e listas.", open: "Abrir no Taskr", android: "O Taskr está disponível apenas para Android. Abra este link em um celular Android.", noApp: "Ainda não tem o Taskr?", step1: "Instale o Taskr grátis pelo Google Play.", install: "Instalar o Taskr", step2: "Depois, toque novamente no link que você recebeu." },
+    zh: { invited: "邀请你加入", aList: "一个共享列表", about: "有人想在 Taskr 中与你共享此列表。Taskr 是一款管理任务和列表的应用。", open: "在 Taskr 中打开", android: "Taskr 仅支持 Android。请在 Android 手机上打开此链接。", noApp: "还没有安装 Taskr？", step1: "从 Google Play 免费安装 Taskr。", install: "安装 Taskr", step2: "然后再次点击你收到的链接。" },
+    ar: { invited: "لديك دعوة إلى", aList: "قائمة مشتركة", about: "يريد شخص ما مشاركة هذه القائمة معك في Taskr، وهو تطبيق للمهام والقوائم.", open: "فتح في Taskr", android: "يتوفر Taskr على Android فقط. افتح هذا الرابط على هاتف Android.", noApp: "ليس لديك Taskr بعد؟", step1: "ثبّت Taskr مجانًا من Google Play.", install: "تثبيت Taskr", step2: "ثم انقر مرة أخرى على الرابط الذي وصلك." },
+    hi: { invited: "आपको इस सूची में आमंत्रित किया गया है:", aList: "साझा सूची", about: "कोई Taskr में यह सूची आपके साथ साझा करना चाहता है। Taskr कार्यों और सूचियों का ऐप है।", open: "Taskr में खोलें", android: "Taskr सिर्फ़ Android के लिए उपलब्ध है। इस लिंक को Android फ़ोन पर खोलें।", noApp: "अभी तक Taskr नहीं है?", step1: "Google Play से Taskr निःशुल्क इंस्टॉल करें।", install: "Taskr इंस्टॉल करें", step2: "फिर आपको मिले लिंक पर एक बार और टैप करें।" },
+    ja: { invited: "リストへの招待が届いています", aList: "共有リスト", about: "Taskr でこのリストをあなたと共有したい人がいます。Taskr はタスクとリストのアプリです。", open: "Taskr で開く", android: "Taskr は Android 専用のアプリです。このリンクは Android スマートフォンで開いてください。", noApp: "Taskr をまだお持ちでないですか？", step1: "Google Play から Taskr を無料でインストールしてください。", install: "Taskr をインストール", step2: "そのあと、届いたリンクをもう一度タップしてください。" },
+    tr: { invited: "Şu listeye davet edildin:", aList: "Paylaşılan liste", about: "Biri bu listeyi, görev ve liste uygulaması Taskr'da seninle paylaşmak istiyor.", open: "Taskr'da aç", android: "Taskr yalnızca Android'de kullanılabilir. Bu bağlantıyı bir Android telefonda aç.", noApp: "Taskr'ın henüz yok mu?", step1: "Taskr'ı Google Play'den ücretsiz yükle.", install: "Taskr'ı yükle", step2: "Sonra sana gelen bağlantıya bir kez daha dokun." },
+    ko: { invited: "다음 목록에 초대되었습니다", aList: "공유 목록", about: "누군가 Taskr에서 이 목록을 함께 쓰고 싶어 합니다. Taskr는 작업과 목록을 관리하는 앱입니다.", open: "Taskr에서 열기", android: "Taskr는 Android에서만 사용할 수 있습니다. 이 링크를 Android 휴대전화에서 열어 주세요.", noApp: "아직 Taskr가 없으신가요?", step1: "Google Play에서 Taskr를 무료로 설치하세요.", install: "Taskr 설치", step2: "그런 다음 받은 링크를 다시 한 번 누르세요." }
+  };
+  // The first language of the phone that we have; English is already on the page.
+  const wanted = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])
+    .map(function (l) { return String(l).slice(0, 2).toLowerCase(); });
+  const lang = wanted.find(function (l) { return l === 'en' || Object.prototype.hasOwnProperty.call(TEXT, l); });
+  if (lang && lang !== 'en') {
+    document.documentElement.lang = lang;
+    if (lang === 'ar') document.documentElement.dir = 'rtl';
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = TEXT[lang][el.dataset.t] || el.textContent; });
+  }
 
   if (confirmed) {
     document.getElementById('invite-card').style.display = 'none';
@@ -92,6 +122,10 @@
 
     if (!token || !isAndroid) {
       btn.style.display = 'none';
+      if (!isAndroid) {
+        document.getElementById('androidOnly').style.display = '';
+        document.getElementById('newHere').style.display = 'none';
+      }
     } else {
       btn.href = intentUrl;
       // Visibility-change watchdog for in-app browsers (Instagram, Facebook,

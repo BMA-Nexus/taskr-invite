@@ -68,6 +68,16 @@
   </div>
 </div>
 
+<div class="card" id="gone-card" style="display:none">
+  <div class="logo">&#10003;</div>
+  <h1>TASKR</h1>
+  <p class="list-name"><strong data-t="gone">Link no longer works</strong></p>
+  <p class="sub" data-t="goneAbout" style="margin-bottom:0">This invite link is expired or invalid. Ask the list owner to share a new link.</p>
+  <div class="new" id="goneMember" style="display:none;text-align:center">
+    <h2 data-t="member">Already have Taskr?</h2>
+  </div>
+</div>
+
 <div class="card" id="confirmed-card" style="display:none">
   <div class="check">&#9989;</div>
   <h1>TASKR</h1>
@@ -87,17 +97,17 @@
   const confirmed = params.get('confirmed') === '1';
   const PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.bmanexus.taskr';
   const TEXT = {
-    nl: { invited: "Je bent uitgenodigd voor", aList: "een gedeelde lijst", about: "Iemand wil deze lijst met je delen in Taskr, een app voor taken en lijsten.", open: "Open in Taskr", android: "Taskr is er alleen voor Android. Open deze link op een Android-telefoon.", noApp: "Heb je Taskr nog niet?", step1: "Installeer Taskr gratis via Google Play.", install: "Installeer Taskr", step2: "Tik daarna nog een keer op de link die je kreeg." },
-    es: { invited: "Te han invitado a", aList: "una lista compartida", about: "Alguien quiere compartir esta lista contigo en Taskr, una app de tareas y listas.", open: "Abrir en Taskr", android: "Taskr solo está disponible para Android. Abre este enlace en un teléfono Android.", noApp: "¿Aún no tienes Taskr?", step1: "Instala Taskr gratis desde Google Play.", install: "Instalar Taskr", step2: "Después, vuelve a tocar el enlace que recibiste." },
-    fr: { invited: "Vous avez reçu une invitation pour", aList: "une liste partagée", about: "Quelqu'un souhaite partager cette liste avec vous dans Taskr, une application de tâches et de listes.", open: "Ouvrir dans Taskr", android: "Taskr est disponible uniquement sur Android. Ouvrez ce lien sur un téléphone Android.", noApp: "Vous n'avez pas encore Taskr\u00a0?", step1: "Installez Taskr gratuitement depuis Google Play.", install: "Installer Taskr", step2: "Appuyez ensuite à nouveau sur le lien que vous avez reçu." },
-    de: { invited: "Du hast eine Einladung für", aList: "eine geteilte Liste", about: "Jemand möchte diese Liste mit dir in Taskr teilen, einer App für Aufgaben und Listen.", open: "In Taskr öffnen", android: "Taskr gibt es nur für Android. Öffne diesen Link auf einem Android-Handy.", noApp: "Hast du Taskr noch nicht?", step1: "Installiere Taskr kostenlos über Google Play.", install: "Taskr installieren", step2: "Tippe danach noch einmal auf den Link, den du bekommen hast." },
-    pt: { invited: "Você recebeu um convite para", aList: "uma lista compartilhada", about: "Alguém quer compartilhar esta lista com você no Taskr, um app de tarefas e listas.", open: "Abrir no Taskr", android: "O Taskr está disponível apenas para Android. Abra este link em um celular Android.", noApp: "Ainda não tem o Taskr?", step1: "Instale o Taskr grátis pelo Google Play.", install: "Instalar o Taskr", step2: "Depois, toque novamente no link que você recebeu." },
-    zh: { invited: "邀请你加入", aList: "一个共享列表", about: "有人想在 Taskr 中与你共享此列表。Taskr 是一款管理任务和列表的应用。", open: "在 Taskr 中打开", android: "Taskr 仅支持 Android。请在 Android 手机上打开此链接。", noApp: "还没有安装 Taskr？", step1: "从 Google Play 免费安装 Taskr。", install: "安装 Taskr", step2: "然后再次点击你收到的链接。" },
-    ar: { invited: "لديك دعوة إلى", aList: "قائمة مشتركة", about: "يريد شخص ما مشاركة هذه القائمة معك في Taskr، وهو تطبيق للمهام والقوائم.", open: "فتح في Taskr", android: "يتوفر Taskr على Android فقط. افتح هذا الرابط على هاتف Android.", noApp: "ليس لديك Taskr بعد؟", step1: "ثبّت Taskr مجانًا من Google Play.", install: "تثبيت Taskr", step2: "ثم انقر مرة أخرى على الرابط الذي وصلك." },
-    hi: { invited: "आपको इस सूची में आमंत्रित किया गया है:", aList: "साझा सूची", about: "कोई Taskr में यह सूची आपके साथ साझा करना चाहता है। Taskr कार्यों और सूचियों का ऐप है।", open: "Taskr में खोलें", android: "Taskr सिर्फ़ Android के लिए उपलब्ध है। इस लिंक को Android फ़ोन पर खोलें।", noApp: "अभी तक Taskr नहीं है?", step1: "Google Play से Taskr निःशुल्क इंस्टॉल करें।", install: "Taskr इंस्टॉल करें", step2: "फिर आपको मिले लिंक पर एक बार और टैप करें।" },
-    ja: { invited: "リストへの招待が届いています", aList: "共有リスト", about: "Taskr でこのリストをあなたと共有したい人がいます。Taskr はタスクとリストのアプリです。", open: "Taskr で開く", android: "Taskr は Android 専用のアプリです。このリンクは Android スマートフォンで開いてください。", noApp: "Taskr をまだお持ちでないですか？", step1: "Google Play から Taskr を無料でインストールしてください。", install: "Taskr をインストール", step2: "そのあと、届いたリンクをもう一度タップしてください。" },
-    tr: { invited: "Şu listeye davet edildin:", aList: "Paylaşılan liste", about: "Biri bu listeyi, görev ve liste uygulaması Taskr'da seninle paylaşmak istiyor.", open: "Taskr'da aç", android: "Taskr yalnızca Android'de kullanılabilir. Bu bağlantıyı bir Android telefonda aç.", noApp: "Taskr'ın henüz yok mu?", step1: "Taskr'ı Google Play'den ücretsiz yükle.", install: "Taskr'ı yükle", step2: "Sonra sana gelen bağlantıya bir kez daha dokun." },
-    ko: { invited: "다음 목록에 초대되었습니다", aList: "공유 목록", about: "누군가 Taskr에서 이 목록을 함께 쓰고 싶어 합니다. Taskr는 작업과 목록을 관리하는 앱입니다.", open: "Taskr에서 열기", android: "Taskr는 Android에서만 사용할 수 있습니다. 이 링크를 Android 휴대전화에서 열어 주세요.", noApp: "아직 Taskr가 없으신가요?", step1: "Google Play에서 Taskr를 무료로 설치하세요.", install: "Taskr 설치", step2: "그런 다음 받은 링크를 다시 한 번 누르세요." }
+    nl: { invited: "Je bent uitgenodigd voor", aList: "een gedeelde lijst", about: "Iemand wil deze lijst met je delen in Taskr, een app voor taken en lijsten.", open: "Open in Taskr", android: "Taskr is er alleen voor Android. Open deze link op een Android-telefoon.", noApp: "Heb je Taskr nog niet?", step1: "Installeer Taskr gratis via Google Play.", install: "Installeer Taskr", step2: "Tik daarna nog een keer op de link die je kreeg.", gone: "Link werkt niet meer", goneAbout: "Deze uitnodigingslink is verlopen of ongeldig. Vraag de eigenaar van de lijst om een nieuwe link te delen.", member: "Heb je Taskr al?" },
+    es: { invited: "Te han invitado a", aList: "una lista compartida", about: "Alguien quiere compartir esta lista contigo en Taskr, una app de tareas y listas.", open: "Abrir en Taskr", android: "Taskr solo está disponible para Android. Abre este enlace en un teléfono Android.", noApp: "¿Aún no tienes Taskr?", step1: "Instala Taskr gratis desde Google Play.", install: "Instalar Taskr", step2: "Después, vuelve a tocar el enlace que recibiste.", gone: "El enlace ya no funciona", goneAbout: "Este enlace de invitación ha expirado o no es válido. Pide al propietario de la lista un nuevo enlace.", member: "¿Ya tienes Taskr?" },
+    fr: { invited: "Vous avez reçu une invitation pour", aList: "une liste partagée", about: "Quelqu'un souhaite partager cette liste avec vous dans Taskr, une application de tâches et de listes.", open: "Ouvrir dans Taskr", android: "Taskr est disponible uniquement sur Android. Ouvrez ce lien sur un téléphone Android.", noApp: "Vous n'avez pas encore Taskr\u00a0?", step1: "Installez Taskr gratuitement depuis Google Play.", install: "Installer Taskr", step2: "Appuyez ensuite à nouveau sur le lien que vous avez reçu.", gone: "Le lien ne fonctionne plus", goneAbout: "Ce lien d'invitation a expiré ou n'est plus valide. Demandez un nouveau lien au propriétaire de la liste.", member: "Vous avez déjà Taskr\u00a0?" },
+    de: { invited: "Du hast eine Einladung für", aList: "eine geteilte Liste", about: "Jemand möchte diese Liste mit dir in Taskr teilen, einer App für Aufgaben und Listen.", open: "In Taskr öffnen", android: "Taskr gibt es nur für Android. Öffne diesen Link auf einem Android-Handy.", noApp: "Hast du Taskr noch nicht?", step1: "Installiere Taskr kostenlos über Google Play.", install: "Taskr installieren", step2: "Tippe danach noch einmal auf den Link, den du bekommen hast.", gone: "Link funktioniert nicht mehr", goneAbout: "Dieser Einladungslink ist abgelaufen oder ungültig. Bitte den Listenbesitzer um einen neuen Link.", member: "Hast du Taskr schon?" },
+    pt: { invited: "Você recebeu um convite para", aList: "uma lista compartilhada", about: "Alguém quer compartilhar esta lista com você no Taskr, um app de tarefas e listas.", open: "Abrir no Taskr", android: "O Taskr está disponível apenas para Android. Abra este link em um celular Android.", noApp: "Ainda não tem o Taskr?", step1: "Instale o Taskr grátis pelo Google Play.", install: "Instalar o Taskr", step2: "Depois, toque novamente no link que você recebeu.", gone: "O link não funciona mais", goneAbout: "Este link de convite expirou ou é inválido. Peça ao dono da lista um novo link.", member: "Já tem o Taskr?" },
+    zh: { invited: "邀请你加入", aList: "一个共享列表", about: "有人想在 Taskr 中与你共享此列表。Taskr 是一款管理任务和列表的应用。", open: "在 Taskr 中打开", android: "Taskr 仅支持 Android。请在 Android 手机上打开此链接。", noApp: "还没有安装 Taskr？", step1: "从 Google Play 免费安装 Taskr。", install: "安装 Taskr", step2: "然后再次点击你收到的链接。", gone: "链接已失效", goneAbout: "此邀请链接已过期或无效。请向列表所有者请求新链接。", member: "已经安装了 Taskr？" },
+    ar: { invited: "لديك دعوة إلى", aList: "قائمة مشتركة", about: "يريد شخص ما مشاركة هذه القائمة معك في Taskr، وهو تطبيق للمهام والقوائم.", open: "فتح في Taskr", android: "يتوفر Taskr على Android فقط. افتح هذا الرابط على هاتف Android.", noApp: "ليس لديك Taskr بعد؟", step1: "ثبّت Taskr مجانًا من Google Play.", install: "تثبيت Taskr", step2: "ثم انقر مرة أخرى على الرابط الذي وصلك.", gone: "الرابط لم يعد يعمل", goneAbout: "رابط الدعوة هذا منتهي الصلاحية أو غير صالح. اطلب من مالك القائمة رابطًا جديدًا.", member: "لديك Taskr بالفعل؟" },
+    hi: { invited: "आपको इस सूची में आमंत्रित किया गया है:", aList: "साझा सूची", about: "कोई Taskr में यह सूची आपके साथ साझा करना चाहता है। Taskr कार्यों और सूचियों का ऐप है।", open: "Taskr में खोलें", android: "Taskr सिर्फ़ Android के लिए उपलब्ध है। इस लिंक को Android फ़ोन पर खोलें।", noApp: "अभी तक Taskr नहीं है?", step1: "Google Play से Taskr निःशुल्क इंस्टॉल करें।", install: "Taskr इंस्टॉल करें", step2: "फिर आपको मिले लिंक पर एक बार और टैप करें।", gone: "लिंक अब काम नहीं करता", goneAbout: "यह आमंत्रण लिंक समाप्त हो गया है या अमान्य है। सूची स्वामी से नया लिंक मांगें।", member: "क्या आपके पास पहले से Taskr है?" },
+    ja: { invited: "リストへの招待が届いています", aList: "共有リスト", about: "Taskr でこのリストをあなたと共有したい人がいます。Taskr はタスクとリストのアプリです。", open: "Taskr で開く", android: "Taskr は Android 専用のアプリです。このリンクは Android スマートフォンで開いてください。", noApp: "Taskr をまだお持ちでないですか？", step1: "Google Play から Taskr を無料でインストールしてください。", install: "Taskr をインストール", step2: "そのあと、届いたリンクをもう一度タップしてください。", gone: "リンクは無効です", goneAbout: "この招待リンクは期限切れまたは無効です。リスト所有者に新しいリンクをお願いしてください。", member: "すでにTaskrをお持ちですか？" },
+    tr: { invited: "Şu listeye davet edildin:", aList: "Paylaşılan liste", about: "Biri bu listeyi, görev ve liste uygulaması Taskr'da seninle paylaşmak istiyor.", open: "Taskr'da aç", android: "Taskr yalnızca Android'de kullanılabilir. Bu bağlantıyı bir Android telefonda aç.", noApp: "Taskr'ın henüz yok mu?", step1: "Taskr'ı Google Play'den ücretsiz yükle.", install: "Taskr'ı yükle", step2: "Sonra sana gelen bağlantıya bir kez daha dokun.", gone: "Bağlantı artık çalışmıyor", goneAbout: "Bu davet bağlantısı geçersiz veya süresi dolmuş. Liste sahibinden yeni bir bağlantı iste.", member: "Taskr zaten yüklü mü?" },
+    ko: { invited: "다음 목록에 초대되었습니다", aList: "공유 목록", about: "누군가 Taskr에서 이 목록을 함께 쓰고 싶어 합니다. Taskr는 작업과 목록을 관리하는 앱입니다.", open: "Taskr에서 열기", android: "Taskr는 Android에서만 사용할 수 있습니다. 이 링크를 Android 휴대전화에서 열어 주세요.", noApp: "아직 Taskr가 없으신가요?", step1: "Google Play에서 Taskr를 무료로 설치하세요.", install: "Taskr 설치", step2: "그런 다음 받은 링크를 다시 한 번 누르세요.", gone: "링크가 작동하지 않습니다", goneAbout: "이 초대 링크는 만료되었거나 유효하지 않습니다. 목록 소유자에게 새 링크를 요청하세요.", member: "이미 Taskr가 있으신가요?" }
   };
   // The first language of the phone that we have; English is already on the page.
   const wanted = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])
@@ -154,7 +164,19 @@
       // is stored, wherever the visitor is.
       fetch('https://qgeuniiclrzndzmayekt.supabase.co/functions/v1/join?forceFunctionRegion=eu-west-1&token=' + encodeURIComponent(token))
         .then(r => r.json())
-        .then(d => { if (d.name) document.getElementById('list-name').textContent = d.name; })
+        .then(d => {
+          if (d.name) document.getElementById('list-name').textContent = d.name;
+          // The link no longer works: say so here, before anybody installs the app for nothing. Someone who has
+          // Taskr can still try the button: the app opens the list for people who are already in it.
+          if (d.error === 'invalid_token') {
+            document.getElementById('invite-card').style.display = 'none';
+            document.getElementById('gone-card').style.display = 'block';
+            if (isAndroid) {
+              document.getElementById('goneMember').appendChild(btn);
+              document.getElementById('goneMember').style.display = '';
+            }
+          }
+        })
         .catch(() => {});
     }
   }

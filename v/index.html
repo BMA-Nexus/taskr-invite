@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Een vraag voor jou</title>
+  <meta property="og:title" content="Een vraag voor jou">
+  <meta property="og:description" content="Tik om te antwoorden. Geen app nodig.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bma-nexus.github.io/taskr-invite/v/">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    body{min-height:100vh;background:#eef1f8;color:#131c30;font-family:Georgia,serif;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px}
+    main{background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(19,28,48,0.10);
+      padding:32px 20px 24px;max-width:420px;width:100%;text-align:center}
+    [hidden]{display:none!important}
+    .who{font-size:18px;line-height:1.4;color:#4a566e}
+    h1{font-size:29px;line-height:1.25;margin:6px 0 8px;overflow-wrap:break-word;text-wrap:balance}
+    .when{font-size:18px;line-height:1.4;color:#4a566e;margin-bottom:26px}
+    button,.btn{display:block;width:100%;min-height:60px;padding:14px 16px;border-radius:16px;border:none;
+      font-family:inherit;font-size:20px;font-weight:bold;line-height:1.25;cursor:pointer;text-decoration:none;margin-top:12px}
+    .yes{background:#1f7a43;color:#fff}
+    .no{background:#dde6fb;color:#1c3a8c}
+    .plain{background:none;color:#2f5fb3;font-size:16px;font-weight:normal;min-height:48px;margin-top:6px;text-decoration:underline}
+    #who:focus,#head:focus{outline:none}
+    button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2f5fb3;outline-offset:3px}
+    #done{margin-top:20px}
+    .mark{width:72px;height:72px;border-radius:50%;background:#e3f3e9;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+    .note{font-size:16px;line-height:1.5;color:#4a566e;margin-top:20px;text-wrap:pretty}
+    footer{font-size:14px;line-height:1.5;color:#55607a;margin-top:18px;text-align:center}
+    footer a{color:#2f5fb3;display:inline-block;padding:10px 0}
+    label{display:block;text-align:start;font-size:15px;font-weight:bold;margin:16px 2px 6px}
+    input{width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:1px solid #6f7b94;background:#fff;color:#131c30;font-family:inherit;font-size:18px}
+    .two{display:flex;gap:10px}.two>div{flex:1;min-width:0}
+  </style>
+</head>
+<body>
+  <main>
+    <section id="ask" hidden>
+      <p class="who" id="who" tabindex="-1"></p>
+      <h1 id="what" dir="auto"></h1>
+      <p class="when" id="when"></p>
+      <button class="yes" id="yes" type="button"></button>
+      <button class="no" id="no" type="button"></button>
+    </section>
+    <section id="after" hidden>
+      <div class="mark" id="mark" hidden><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="M8 20.5l7.5 7.5L30 11.5" fill="none" stroke="#1f7a43" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <p class="who" id="head" tabindex="-1"></p>
+      <h1 id="what2" dir="auto"></h1>
+      <button class="yes" id="done" type="button" hidden></button>
+      <p class="note" id="note"></p>
+      <button class="plain" id="back" type="button"></button>
+    </section>
+    <section id="gone" hidden>
+      <h1 id="goneTitle"></h1>
+      <p class="note" id="goneNote"></p>
+    </section>
+    <form id="make" hidden autocomplete="off">
+      <h1 id="mTitle"></h1>
+      <label id="mWhatL" for="mWhat"></label><input id="mWhat" maxlength="100" required>
+      <div class="two"><div><label id="mToL" for="mTo"></label><input id="mTo" maxlength="30"></div><div><label id="mFromL" for="mFrom"></label><input id="mFrom" maxlength="30" required></div></div>
+      <div class="two"><div><label id="mDayL" for="mDay"></label><input id="mDay" type="date" required></div><div><label id="mTimeL" for="mTime"></label><input id="mTime" type="time" required></div></div>
+      <button class="yes" id="mSend" type="submit" style="margin-top:22px"></button>
+      <button class="plain" id="mLook" type="button"></button>
+    </form>
+  </main>
+  <footer id="foot"></footer>
+<script>
+(function () {
+  "use strict";
+  var WORDS = {
+    nl: { title: "Een vraag voor jou", asks: "{from} vraagt", yes: "Doe ik", no: "Lukt niet", got: "Top, jij doet het", done: "Gedaan",
+      later: "Is het klaar? Tik dan nog een keer op de link, en dan op Gedaan.", thanks: "Gedaan, dank je wel!", cant: "Geen probleem", other1: "Ander antwoord geven", undo: "Nog niet klaar", change: "Toch wel",
+      trial: "Dit is een proef van Taskr. Je antwoord wordt nog niet verstuurd. Vertel {from} even dat je hebt getikt.",
+      today: "Vandaag om {time}", tomorrow: "Morgen om {time}", yesterday: "Gisteren om {time}", other: "{day} om {time}",
+      gone: "Deze link klopt niet", goneNote: "Vraag of je hem nog een keer kunt krijgen.", foot: "Gemaakt met {app}, een gratis takenlijst voor Android.",
+      mTitle: "Vraag iemand iets", mWhat: "Wat wil je vragen?", mTo: "Aan wie?", mFrom: "Van wie?", mDay: "Welke dag?", mTime: "Hoe laat?", mSend: "Verstuur via WhatsApp", mLook: "Eerst zelf bekijken",
+      hi: "Hoi {to}, wil jij dit doen? {what}, {when}.", hi0: "Hoi, wil jij dit doen? {what}, {when}." },
+    en: { title: "A question for you", asks: "{from} asks", yes: "I'll do it", no: "I can't", got: "Great, you've got it", done: "Done",
+      later: "All done? Tap the link again, and then tap Done.", thanks: "Done, thank you!", cant: "No problem", other1: "Change my answer", undo: "Not done yet", change: "I can after all",
+      trial: "This is a Taskr trial. Your answer is not sent yet. Please tell {from} that you tapped.",
+      today: "Today at {time}", tomorrow: "Tomorrow at {time}", yesterday: "Yesterday at {time}", other: "{day} at {time}",
+      gone: "This link doesn't work", goneNote: "Ask if you can get it one more time.", foot: "Made with {app}, a free to-do list for Android.",
+      mTitle: "Ask someone something", mWhat: "What do you want to ask?", mTo: "To", mFrom: "From", mDay: "Which day?", mTime: "What time?", mSend: "Send with WhatsApp", mLook: "Look at it first",
+      hi: "Hi {to}, can you do this? {what}, {when}.", hi0: "Hi, can you do this? {what}, {when}." }
+  };
+  var STORE = "https://play.google.com/store/apps/details?id=com.bmanexus.taskr";
+  var $ = function (id) { return document.getElementById(id); };
+  var fill = function (t, o) { return t.replace(/\{(\w+)\}/g, function (m, k) { return o[k] === undefined ? m : o[k]; }); };
+
+  var pack = function (f) {
+    var b = unescape(encodeURIComponent([1, f.lang, f.from, f.to, f.at, f.what].join("\n")));
+    return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  };
+  var unpack = function (s) {
+    try {
+      var p = decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))).split("\n");
+      if (p[0] !== "1" || p.length !== 6 || !p[2] || !p[5] || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(p[4])) return null;
+      return { lang: WORDS[p[1]] ? p[1] : "en", from: p[2].slice(0, 30), to: p[3].slice(0, 30), at: p[4], what: p[5].slice(0, 100) };
+    } catch (e) { return null; }
+  };
+
+  var when = function (at, lang) {
+    var L = WORDS[lang], d = new Date(at), now = new Date();
+    var days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    var time = new Intl.DateTimeFormat(lang === "nl" ? "nl-NL" : "en", { hour: "numeric", minute: "2-digit" }).format(d);
+    var day = new Intl.DateTimeFormat(lang === "nl" ? "nl-NL" : "en", { weekday: "long", day: "numeric", month: "long" }).format(d);
+    var key = days === 0 ? "today" : days === 1 ? "tomorrow" : days === -1 ? "yesterday" : "other";
+    return fill(L[key], { time: time, day: day.charAt(0).toUpperCase() + day.slice(1) });
+  };
+  var keep = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+  };
+  var show = function (id) { ["ask", "after", "gone", "make"].forEach(function (x) { $(x).hidden = x !== id; }); };
+
+  var q = null, L = WORDS.nl, state = "";
+  var foot = function () {
+    var parts = L.foot.split("{app}"), a = document.createElement("a");
+    a.href = STORE; a.textContent = "Taskr"; a.rel = "noopener";
+    $("foot").textContent = ""; $("foot").append(parts[0], a, parts[1]);
+  };
+  var draw = function (moved) {
+    document.documentElement.lang = q ? q.lang : document.documentElement.lang;
+    document.title = L.title; foot();
+    if (!state) {
+      show("ask");
+      $("who").textContent = fill(L.asks, { from: q.from }); $("what").textContent = q.what; $("when").textContent = when(q.at, q.lang);
+      $("yes").textContent = L.yes; $("no").textContent = L.no;
+      if (moved) $("who").focus();
+      return;
+    }
+    show("after");
+    var ended = state === "done";
+    $("mark").hidden = !ended; $("done").hidden = state !== "yes";
+    $("head").textContent = state === "yes" ? L.got : ended ? L.thanks : L.cant;
+    $("what2").textContent = q.what; $("done").textContent = L.done;
+    $("note").textContent = (state === "yes" ? L.later + " " : "") + fill(L.trial, { from: q.from });
+    $("back").textContent = state === "no" ? L.change : state === "yes" ? L.other1 : L.undo;
+    if (moved) $("head").focus();
+  };
+  var go = function (next) { state = next; keep.set("ask:" + location.hash.slice(1), next); draw(true); };
+  $("yes").onclick = function () { go("yes"); };
+  $("no").onclick = function () { go("no"); };
+  $("done").onclick = function () { go("done"); };
+  $("back").onclick = function () { go(state === "done" ? "yes" : ""); };
+
+  var maker = function () {
+    L = WORDS[(navigator.language || "nl").slice(0, 2) === "nl" ? "nl" : "en"]; var lang = L === WORDS.nl ? "nl" : "en";
+    document.documentElement.lang = lang; document.title = L.mTitle; foot(); show("make");
+    $("mTitle").textContent = L.mTitle; $("mWhatL").textContent = L.mWhat; $("mToL").textContent = L.mTo; $("mFromL").textContent = L.mFrom;
+    $("mDayL").textContent = L.mDay; $("mTimeL").textContent = L.mTime; $("mSend").textContent = L.mSend; $("mLook").textContent = L.mLook;
+    var n = new Date(), two = function (x) { return String(x).padStart(2, "0"); };
+    if (!$("mDay").value) $("mDay").value = n.getFullYear() + "-" + two(n.getMonth() + 1) + "-" + two(n.getDate());
+    if (!$("mTime").value) $("mTime").value = two(Math.min(23, n.getHours() + 1)) + ":00";
+    $("mFrom").value = $("mFrom").value || keep.get("ask-from") || "";
+    var read = function () {
+      var line = function (id) { return $(id).value.replace(/\s+/g, " ").trim(); };
+      var f = { lang: lang, what: line("mWhat"), to: line("mTo"), from: line("mFrom"), at: $("mDay").value + "T" + $("mTime").value };
+      keep.set("ask-from", f.from); return f;
+    };
+    var link = function (f) { return location.href.split("#")[0] + "#" + pack(f); };
+    $("make").onsubmit = function (e) {
+      e.preventDefault(); var f = read(), w = when(f.at, lang);
+      var text = fill(f.to ? L.hi : L.hi0, { to: f.to, what: f.what, when: w.charAt(0).toLowerCase() + w.slice(1) }) + "\n" + link(f);
+      location.href = "https://wa.me/?text=" + encodeURIComponent(text);
+    };
+    $("mLook").onclick = function () { if ($("make").reportValidity()) location.href = link(read()); };
+  };
+  var start = function () {
+    var h = location.hash.slice(1);
+    if (!h) { q = null; maker(); return; }
+    q = unpack(h);
+    if (!q) { L = WORDS[(navigator.language || "nl").slice(0, 2) === "nl" ? "nl" : "en"]; foot(); show("gone"); $("goneTitle").textContent = L.gone; $("goneNote").textContent = L.goneNote; return; }
+    L = WORDS[q.lang]; state = keep.get("ask:" + h) || ""; if (["yes", "no", "done"].indexOf(state) < 0) state = "";
+    draw(false);
+  };
+  window.addEventListener("hashchange", start);
+  start();
+})();
+</script>
+</body>
+</html>
